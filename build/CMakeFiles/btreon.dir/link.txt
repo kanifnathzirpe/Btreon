@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -Wl,--dependency-file=CMakeFiles/btreon.dir/link.d CMakeFiles/btreon.dir/src/main.cpp.o CMakeFiles/btreon.dir/src/memtable.cpp.o CMakeFiles/btreon.dir/src/wal.cpp.o CMakeFiles/btreon.dir/src/db.cpp.o -o btreon

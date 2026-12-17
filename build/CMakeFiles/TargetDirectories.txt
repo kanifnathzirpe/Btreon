@@ -1,0 +1,3 @@
+/home/kanifnath-zirpe/Desktop/Btreon/build/CMakeFiles/btreon.dir
+/home/kanifnath-zirpe/Desktop/Btreon/build/CMakeFiles/edit_cache.dir
+/home/kanifnath-zirpe/Desktop/Btreon/build/CMakeFiles/rebuild_cache.dir
