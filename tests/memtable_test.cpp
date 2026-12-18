@@ -5,6 +5,22 @@
 
 using namespace btreon;
 
+static void test_clear() {
+    MemTable mt;
+
+    mt.put(1, "apple", "red");
+    mt.erase(2, "banana");
+
+    assert(mt.size() == 2);
+
+    mt.clear();
+
+    assert(mt.empty());
+    assert(mt.size() == 0);
+    assert(!mt.get("apple").has_value());
+    assert(!mt.get("banana").has_value());
+}
+
 static void test_basic() {
     MemTable mt;
 
@@ -145,6 +161,7 @@ int main() {
     test_erase_missing_key();
     test_equal_sequence_rejected();
     test_sorted_entries();
+    test_clear();
 
     std::cout << "All MemTable checks passed!\n";
 

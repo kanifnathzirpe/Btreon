@@ -30,7 +30,9 @@ class MemTable {
 
         std::size_t size() const;
         bool empty() const;
-
+        
+        void clear();
+        
     private:
         std::map<std::string, MemTableEntry> data_;
 };

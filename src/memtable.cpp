@@ -2,69 +2,73 @@
 
 namespace btreon {
 
-void MemTable::put(std::uint64_t sequence_number,
-                   const std::string& key,
-                   const std::string& value) {
-    auto it = data_.find(key);
-
-    // Never allow an older or duplicate sequence number to overwrite
-    // the current version.
-    if (it != data_.end() &&
-        it->second.sequence_number >= sequence_number) {
-        return;
+    void MemTable::clear() {
+        data_.clear();
     }
 
-    data_[key] = MemTableEntry{
-        sequence_number,
-        value,
-        false
-    };
-}
+    void MemTable::put(std::uint64_t sequence_number,
+                    const std::string& key,
+                    const std::string& value) {
+        auto it = data_.find(key);
 
-void MemTable::erase(std::uint64_t sequence_number,
-                     const std::string& key) {
-    auto it = data_.find(key);
+        // Never allow an older or duplicate sequence number to overwrite
+        // the current version.
+        if (it != data_.end() &&
+            it->second.sequence_number >= sequence_number) {
+            return;
+        }
 
-    if (it != data_.end() &&
-        it->second.sequence_number >= sequence_number) {
-        return;
+        data_[key] = MemTableEntry{
+            sequence_number,
+            value,
+            false
+        };
     }
 
-    // Keep the tombstone instead of physically removing the key.
-    data_[key] = MemTableEntry{
-        sequence_number,
-        "",
-        true
-    };
-}
+    void MemTable::erase(std::uint64_t sequence_number,
+                        const std::string& key) {
+        auto it = data_.find(key);
 
-std::optional<MemTableEntry> MemTable::get(
-    const std::string& key) const {
+        if (it != data_.end() &&
+            it->second.sequence_number >= sequence_number) {
+            return;
+        }
 
-    auto it = data_.find(key);
-
-    if (it == data_.end()) {
-        return std::nullopt;
+        // Keep the tombstone instead of physically removing the key.
+        data_[key] = MemTableEntry{
+            sequence_number,
+            "",
+            true
+        };
     }
 
-    // Return tombstones too. DB::get() decides whether a value is visible.
-    return it->second;
-}
+    std::optional<MemTableEntry> MemTable::get(
+        const std::string& key) const {
 
-std::vector<std::pair<std::string, MemTableEntry>>
-MemTable::entries() const {
-    return {
-        data_.begin(),
-        data_.end()
-    };
-}
+        auto it = data_.find(key);
 
-std::size_t MemTable::size() const {
-    return data_.size();
-}
+        if (it == data_.end()) {
+            return std::nullopt;
+        }
 
-bool MemTable::empty() const {
-    return data_.empty();
-}
+        // Return tombstones too. DB::get() decides whether a value is visible.
+        return it->second;
+    }
+
+    std::vector<std::pair<std::string, MemTableEntry>>
+    MemTable::entries() const {
+        return {
+            data_.begin(),
+            data_.end()
+        };
+    }
+
+    std::size_t MemTable::size() const {
+        return data_.size();
+    }
+
+    bool MemTable::empty() const {
+        return data_.empty();
+    }
 
 } // namespace btreon
