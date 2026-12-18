@@ -10,6 +10,7 @@ add_library(btreon_core
     src/memtable.cpp
     src/wal.cpp
     src/db.cpp
+    src/sstable.cpp
 )
 
 target_include_directories(btreon_core
@@ -36,5 +37,12 @@ add_executable(db_test
 
 target_link_libraries(db_test PRIVATE btreon_core)
 
+add_executable(sstable_test
+    tests/sstable_test.cpp
+)
+
+target_link_libraries(sstable_test PRIVATE btreon_core)
+
 add_test(NAME MemTableTests COMMAND memtable_test)
 add_test(NAME DBTests COMMAND db_test)
+add_test(NAME SSTableTests COMMAND sstable_test)
