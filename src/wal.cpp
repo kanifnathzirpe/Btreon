@@ -1,5 +1,5 @@
 #include "btreon/wal.hpp"
-
+#include "btreon/checksum.hpp"
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -29,17 +29,6 @@ constexpr std::size_t kPayloadFixedSize = 8 + 1 + 4 + 4;
 
 std::runtime_error sysError(const std::string& what) {
     return std::runtime_error(what + ": " + std::strerror(errno));
-}
-
-uint32_t crc32(const uint8_t* data, std::size_t len) {
-    uint32_t crc = 0xFFFFFFFFu;
-    for (std::size_t i = 0; i < len; ++i) {
-        crc ^= data[i];
-        for (int b = 0; b < 8; ++b) {
-            crc = (crc >> 1) ^ (0xEDB88320u & (~(crc & 1u) + 1u));
-        }
-    }
-    return ~crc;
 }
 
 void putU8(std::string& out, uint8_t v) {

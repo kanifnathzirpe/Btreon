@@ -11,6 +11,7 @@ add_library(btreon_core
     src/wal.cpp
     src/db.cpp
     src/sstable.cpp
+    src/checksum.cpp
 )
 
 target_include_directories(btreon_core
@@ -46,3 +47,12 @@ target_link_libraries(sstable_test PRIVATE btreon_core)
 add_test(NAME MemTableTests COMMAND memtable_test)
 add_test(NAME DBTests COMMAND db_test)
 add_test(NAME SSTableTests COMMAND sstable_test)
+
+# Checksum tests
+add_executable(checksum_test
+    tests/checksum_test.cpp
+)
+
+target_link_libraries(checksum_test PRIVATE btreon_core)
+
+add_test(NAME ChecksumTests COMMAND checksum_test)
