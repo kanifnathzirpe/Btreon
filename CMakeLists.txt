@@ -1,34 +1,40 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.16)
 
-project(Btreon
-    VERSION 0.1.0
-    DESCRIPTION "A high-performance persistent key-value store"
-    LANGUAGES CXX
-)
+project(Btreon LANGUAGES CXX)
 
-# Require C++20
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Main executable
-add_executable(btreon
-    src/main.cpp
+add_library(btreon_core
     src/memtable.cpp
     src/wal.cpp
     src/db.cpp
 )
 
-# Header directory
-target_include_directories(btreon
-    PRIVATE
-        ${PROJECT_SOURCE_DIR}/include
+target_include_directories(btreon_core
+    PUBLIC ${PROJECT_SOURCE_DIR}/include
 )
 
-# Compiler warnings
-target_compile_options(btreon
-    PRIVATE
-        -Wall
-        -Wextra
-        -Wpedantic
+target_compile_options(btreon_core PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
 )
+
+enable_testing()
+
+add_executable(memtable_test
+    tests/memtable_test.cpp
+)
+
+target_link_libraries(memtable_test PRIVATE btreon_core)
+
+add_executable(db_test
+    tests/db_test.cpp
+)
+
+target_link_libraries(db_test PRIVATE btreon_core)
+
+add_test(NAME MemTableTests COMMAND memtable_test)
+add_test(NAME DBTests COMMAND db_test)

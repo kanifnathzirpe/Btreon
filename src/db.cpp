@@ -26,52 +26,69 @@ DB::DB(const std::string& directory)
 }
 
 void DB::recover() {
-    // Rebuild the memtable by re-applying every valid WAL record in order.
     const std::vector<LogRecord> records = wal_.replay();
-
     std::uint64_t max_sequence = 0;
+
     for (const LogRecord& record : records) {
         switch (record.type) {
             case OperationType::PUT:
-                memtable_.put(record.key, record.value);
+                memtable_.put(
+                    record.sequence_number,
+                    record.key,
+                    record.value
+                );
                 break;
+
             case OperationType::DELETE:
-                memtable_.remove(record.key);
+                memtable_.erase(
+                    record.sequence_number,
+                    record.key
+                );
                 break;
         }
+
         max_sequence = std::max(max_sequence, record.sequence_number);
     }
 
-    // Continue numbering after the highest sequence number seen on disk.
     next_sequence_number_ = max_sequence + 1;
 }
 
 void DB::put(const std::string& key, const std::string& value) {
-    // Write-ahead: the record must be durable before the memtable changes.
     const std::uint64_t seq = next_sequence_number_;
+
     wal_.appendPut(seq, key, value);
     wal_.sync();
 
-    memtable_.put(key, value);
+    memtable_.put(seq, key, value);
     ++next_sequence_number_;
 }
 
 std::optional<std::string> DB::get(const std::string& key) const {
-    return memtable_.get(key);
+    auto entry = memtable_.get(key);
+
+    if (!entry.has_value() || entry->deleted) {
+        return std::nullopt;
+    }
+
+    return entry->value;
 }
 
 bool DB::remove(const std::string& key) {
-    // Nothing to log or delete if the key doesn't exist.
-    if (!memtable_.get(key).has_value()) {
+    auto entry = memtable_.get(key);
+
+    if (!entry.has_value() || entry->deleted) {
         return false;
     }
 
     const std::uint64_t seq = next_sequence_number_;
+
     wal_.appendDelete(seq, key);
     wal_.sync();
 
-    memtable_.remove(key);
+    memtable_.erase(seq, key);
+
     ++next_sequence_number_;
+
     return true;
 }
 
