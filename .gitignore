@@ -1,4 +1,7 @@
-/build/
-/data/
+build/
+node1_data/
+node2_data/
+node3_data/
+btreon_data/
 *.wal
 *.sst
