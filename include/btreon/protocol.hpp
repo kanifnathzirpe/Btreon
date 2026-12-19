@@ -32,4 +32,7 @@ namespace btreon {
     std::vector<std::uint8_t> encodeRequest(const Request& request);
     Request decodeRequest(const std::vector<std::uint8_t>& input);
 
+    std::vector<std::uint8_t> encodeResponse(const Response& response);
+    Response decodeResponse(const std::vector<std::uint8_t>& input); 
+
 } // namespace btreon

@@ -5,6 +5,7 @@
 #include <limits>
 #include <stdexcept>
 #include <vector>
+#include <utility>
 
 namespace btreon {
 
@@ -146,6 +147,86 @@ Request decodeRequest(const std::vector<std::uint8_t>& input) {
     }
 
     return request;
+}
+
+std::vector<std::uint8_t> encodeResponse(const Response& response) {
+    constexpr std::uint32_t HEADER_SIZE = 5;
+    constexpr std::uint32_t MAX_VALUE_SIZE = 1024 * 1024;
+
+    if (response.value.size() > MAX_VALUE_SIZE) {
+        throw std::runtime_error("Response value too large");
+    }
+
+    if (response.status != Status::OK &&
+        response.status != Status::NOT_FOUND &&
+        response.status != Status::ERROR) {
+        throw std::runtime_error("Invalid response status");
+    }
+
+    if (response.status != Status::OK && !response.value.empty()) {
+        throw std::runtime_error("Unexpected response value");
+    }
+
+    std::uint32_t value_size =
+        static_cast<std::uint32_t>(response.value.size());
+
+    std::uint32_t payload_size = HEADER_SIZE + value_size;
+
+    std::vector<std::uint8_t> output;
+    output.reserve(4 + payload_size);
+
+    writeU32(output, payload_size);
+    output.push_back(static_cast<std::uint8_t>(response.status));
+    writeU32(output, value_size);
+
+    for (unsigned char byte : response.value) {
+        output.push_back(byte);
+    }
+
+    return output;
+}
+
+Response decodeResponse(const std::vector<std::uint8_t>& input) {
+    constexpr std::uint32_t HEADER_SIZE = 5;
+    constexpr std::uint32_t MAX_VALUE_SIZE = 1024 * 1024;
+
+    if (input.size() < 4) {
+        throw std::runtime_error("Incomplete response frame");
+    }
+
+    std::size_t offset = 0;
+    const std::uint32_t payload_size = readU32(input, offset);
+
+    if (payload_size < HEADER_SIZE ||
+        payload_size > HEADER_SIZE + MAX_VALUE_SIZE ||
+        input.size() != 4ULL + payload_size) {
+        throw std::runtime_error("Invalid response frame size");
+    }
+
+    const auto raw_status = input[offset++];
+
+    if (raw_status > static_cast<std::uint8_t>(Status::ERROR)) {
+        throw std::runtime_error("Invalid response status");
+    }
+
+    const auto status = static_cast<Status>(raw_status);
+    const std::uint32_t value_size = readU32(input, offset);
+
+    if (value_size > MAX_VALUE_SIZE ||
+        value_size != input.size() - offset) {
+        throw std::runtime_error("Invalid response value length");
+    }
+
+    if (status != Status::OK && value_size != 0) {
+        throw std::runtime_error("Unexpected response value");
+    }
+
+    std::string value(
+        reinterpret_cast<const char*>(input.data() + offset),
+        value_size
+    );
+
+    return Response{status, std::move(value)};
 }
 
 } // namespace btreon

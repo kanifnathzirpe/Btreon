@@ -74,6 +74,31 @@ void test_invalid_frame() {
     assert(threw);
 }
 
+void test_response_roundtrip() {
+    Response original{
+        Status::OK,
+        "database response"
+    };
+
+    auto encoded = encodeResponse(original);
+    auto decoded = decodeResponse(encoded);
+
+    assert(decoded.status == original.status);
+    assert(decoded.value == original.value);
+}
+
+void test_not_found_response() {
+    Response original{
+        Status::NOT_FOUND,
+        ""
+    };
+
+    auto decoded = decodeResponse(encodeResponse(original));
+
+    assert(decoded.status == Status::NOT_FOUND);
+    assert(decoded.value.empty());
+}
+
 int main() {
     test_put_request_roundtrip();
     test_get_request_roundtrip();
@@ -81,6 +106,8 @@ int main() {
     test_binary_data();
     test_invalid_frame();
 
+    test_response_roundtrip();
+    test_not_found_response();
     std::cout << "ProtocolTests Passed\n";
     return 0;
 }
