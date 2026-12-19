@@ -14,6 +14,7 @@ add_library(btreon_core
     src/checksum.cpp
     src/protocol.cpp
     src/transport.cpp
+    src/hash_ring.cpp
 )
 
 target_include_directories(btreon_core
@@ -96,4 +97,24 @@ target_compile_options(btreon_client PRIVATE
     -Wall
     -Wextra
     -Wpedantic
+)
+
+
+add_executable(hash_ring_test tests/hash_ring_test.cpp)
+
+target_link_libraries(hash_ring_test PRIVATE btreon_core)
+
+add_test(NAME HashRingTests COMMAND hash_ring_test)
+
+
+add_executable(btreon_cluster_client src/cluster_client.cpp)
+
+target_link_libraries(
+    btreon_cluster_client
+    PRIVATE btreon_core
+)
+
+target_compile_options(
+    btreon_cluster_client
+    PRIVATE -Wall -Wextra -Wpedantic
 )
