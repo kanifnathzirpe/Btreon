@@ -12,6 +12,8 @@ add_library(btreon_core
     src/db.cpp
     src/sstable.cpp
     src/checksum.cpp
+    src/protocol.cpp
+    src/transport.cpp
 )
 
 target_include_directories(btreon_core
@@ -56,3 +58,29 @@ add_executable(checksum_test
 target_link_libraries(checksum_test PRIVATE btreon_core)
 
 add_test(NAME ChecksumTests COMMAND checksum_test)
+
+
+add_executable(btreon_server
+    src/server.cpp
+)
+
+target_link_libraries(btreon_server PRIVATE btreon_core)
+
+target_compile_options(btreon_server PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+)
+
+add_executable(protocol_test
+    tests/protocol_test.cpp
+)
+
+target_link_libraries(protocol_test PRIVATE btreon_core)
+
+add_test(NAME ProtocolTests COMMAND protocol_test)
+
+
+add_executable(transport_test tests/transport_test.cpp)
+target_link_libraries(transport_test PRIVATE btreon_core)
+add_test(NAME TransportTests COMMAND transport_test)
