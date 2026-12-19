@@ -84,3 +84,16 @@ add_test(NAME ProtocolTests COMMAND protocol_test)
 add_executable(transport_test tests/transport_test.cpp)
 target_link_libraries(transport_test PRIVATE btreon_core)
 add_test(NAME TransportTests COMMAND transport_test)
+
+
+add_executable(btreon_client
+    src/client.cpp
+)
+
+target_link_libraries(btreon_client PRIVATE btreon_core)
+
+target_compile_options(btreon_client PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+)
